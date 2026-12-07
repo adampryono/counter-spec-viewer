@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:;">
+  <title>Counter Spec Viewer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="topbar">
+    <div class="topbar-left">
+      <div class="app-brand">
+        <svg class="brand-mark" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="15" height="15" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="1.5" y1="6.5" x2="16.5" y2="6.5" stroke="currentColor" stroke-width="1.4"/>
+          <line x1="6.5" y1="6.5" x2="6.5" y2="16.5" stroke="currentColor" stroke-width="1.4"/>
+        </svg>
+        <span>Counter Spec Viewer</span>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="search-box">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="10.6" y1="10.6" x2="14.2" y2="14.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <label for="globalSearch" class="sr-only">Global search across all sites</label>
+        <input type="text" id="globalSearch" placeholder="Search all sites by equipment, vendor, or version">
+        <button type="button" id="clearSearch" class="btn-icon" aria-label="Clear search" title="Clear search" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="lang-toggle" id="langToggle" role="group" aria-label="Translation mode">
+        <button type="button" class="lang-btn" data-mode="bilingual" aria-pressed="false">KR/EN</button>
+        <button type="button" class="lang-btn" data-mode="original" aria-pressed="false">한국어</button>
+        <button type="button" class="lang-btn active" data-mode="translated" aria-pressed="true">EN</button>
+      </div>
+      <button type="button" id="btnThemeToggle" class="btn-secondary" aria-pressed="false" title="Switch color theme">Light</button>
+      <button type="button" id="btnChangeFolder" class="btn-secondary" title="Select Counter Spec root folder">Folder</button>
+      <button type="button" id="btnRefresh" class="btn-icon" aria-label="Rescan folders" title="Rescan folders">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M13.5 2.5V5.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <nav id="breadcrumb" aria-label="Current folder path">
+    <button type="button" class="crumb" data-path="">Root</button>
+  </nav>
+
+  <main id="mainContent">
+    <aside id="treePanel" aria-label="Site and equipment navigation">
+      <div class="panel-header">
+        <span>Sites &amp; Equipment</span>
+        <button type="button" id="btnCollapseAll" class="btn-icon" aria-label="Collapse all folders" title="Collapse all">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M3.5 5.5L7 9L10.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div id="treeContainer" class="tree-scroll" role="tree" aria-label="Equipment hierarchy">
+        <div id="treeLoading" class="loading-state" role="status">
+          <div class="spinner" aria-hidden="true"></div>
+          <span>Scanning folder structure...</span>
+        </div>
+      </div>
+    </aside>
+
+    <div id="resizeHandle" class="resize-handle" role="separator" aria-orientation="vertical" aria-label="Resize navigation sidebar" tabindex="0"></div>
+
+    <section id="rightPanel" aria-label="Specification files and spreadsheet viewer">
+      <div id="fileListPanel">
+        <div class="panel-header">
+          <span id="fileListTitle">Files</span>
+          <div class="file-filter-actions">
+            <button type="button" id="btnLatestOnly" class="btn-secondary btn-filter" aria-pressed="false" title="Show only the latest version of each Counter Spec">Latest Only</button>
+            <button type="button" id="btnXlsxOnly" class="btn-secondary btn-filter" aria-pressed="false" title="Show Excel (.xlsx/.xls) files only">Excel Only</button>
+            <span id="fileCount" class="badge" aria-label="File count">0</span>
+          </div>
+        </div>
+        <div id="fileListContainer">
+          <div id="welcomeScreen" class="welcome">
+            <div class="welcome-mark" aria-hidden="true">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="currentColor" stroke-width="1.6"/>
+                <line x1="2.5" y1="8.5" x2="21.5" y2="8.5" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="8.5" y1="8.5" x2="8.5" y2="21.5" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <h1>Counter Spec Viewer</h1>
+            <p>Select a site, line, or equipment folder on the left to inspect Counter Spec workbooks, or search across all indexed sites above.</p>
+            <div class="stats-grid" id="statsGrid">
+              <div class="stat-card">
+                <div class="stat-num" id="statSites">-</div>
+                <div class="stat-label">Sites</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num" id="statFiles">-</div>
+                <div class="stat-label">Total Files</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num" id="statExcel">-</div>
+                <div class="stat-label">Excel Workbooks</div>
+              </div>
+            </div>
+          </div>
+
+          <table id="fileTable" style="display:none">
+            <thead>
+              <tr>
+                <th class="col-icon" scope="col">Type</th>
+                <th class="col-name" scope="col">File Name</th>
+                <th class="col-ver" scope="col">Version</th>
+                <th class="col-vendor" scope="col">Vendor</th>
+                <th class="col-date" scope="col">Date</th>
+                <th class="col-size" scope="col">Size</th>
+              </tr>
+            </thead>
+            <tbody id="fileTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="excelViewerPanel" style="display:none">
+        <div class="panel-header viewer-header">
+          <div class="viewer-nav-left">
+            <button type="button" id="btnBackToFiles" class="btn-secondary btn-back" title="Return to file list (Esc)">Back</button>
+            <span id="viewerFileName" class="viewer-filename" title=""></span>
+          </div>
+          <div class="viewer-tabs" id="sheetTabs" role="tablist" aria-label="Workbook sheets"></div>
+          <div class="viewer-actions">
+            <button type="button" id="btnFindInSheet" class="btn-icon" aria-label="Find in sheet (Ctrl+F)" title="Find in sheet (Ctrl+F)">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="10.6" y1="10.6" x2="14.2" y2="14.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button type="button" id="btnFreezeHeader" class="btn-secondary btn-freeze active" aria-pressed="true" title="Freeze table header rows">Freeze Header</button>
+            <button type="button" id="btnToggleSidebar" class="btn-icon" aria-label="Toggle navigation sidebar" aria-expanded="true" title="Toggle navigation sidebar">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2" y="2.5" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="6" y1="2.5" x2="6" y2="13.5" stroke="currentColor" stroke-width="1.4"/>
+              </svg>
+            </button>
+            <button type="button" id="btnZoomOut" class="btn-icon" aria-label="Zoom out" title="Zoom out">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <line x1="3" y1="7" x2="11" y2="7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <span id="zoomLevel" aria-live="polite">100%</span>
+            <button type="button" id="btnZoomIn" class="btn-icon" aria-label="Zoom in" title="Zoom in">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <line x1="3" y1="7" x2="11" y2="7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <line x1="7" y1="3" x2="7" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button type="button" id="btnOpenExternal" class="btn-secondary btn-external" title="Open in Microsoft Excel">Open Excel</button>
+            <button type="button" id="btnCloseViewer" class="btn-icon" aria-label="Close viewer (Esc)" title="Close viewer (Esc)">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="viewerFindBar" class="viewer-find-bar" style="display:none">
+          <label for="viewerFindInput" class="sr-only">Find in current sheet</label>
+          <input type="text" id="viewerFindInput" placeholder="Find in sheet (English or Korean)">
+          <span id="viewerFindCount" class="find-count" aria-live="polite">0 / 0</span>
+          <button type="button" id="btnFindPrev" class="btn-icon" aria-label="Previous match (Shift+Enter)" title="Previous match (Shift+Enter)">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M3.5 8.5L7 5L10.5 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" id="btnFindNext" class="btn-icon" aria-label="Next match (Enter)" title="Next match (Enter)">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M3.5 5.5L7 9L10.5 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" id="btnCloseFind" class="btn-icon" aria-label="Close find bar (Esc)" title="Close find (Esc)">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="excelGrid" class="excel-grid">
+          <div id="excelLoading" class="loading-state" role="status" style="display:none">
+            <div class="spinner" aria-hidden="true"></div>
+            <span>Loading workbook...</span>
+          </div>
+          <div id="sheetMediaPanel" class="sheet-media-panel" style="display:none"></div>
+          <table id="excelTable">
+            <thead id="excelThead"></thead>
+            <tbody id="excelTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="imageLightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" style="display:none">
+    <div class="lightbox-backdrop"></div>
+    <div class="lightbox-content">
+      <div class="lightbox-header">
+        <span id="lightboxTitle">Diagram</span>
+        <button type="button" id="btnCloseLightbox" class="btn-icon" aria-label="Close diagram preview (Esc)" title="Close (Esc)">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="" alt="Diagram preview">
+      </div>
+    </div>
+  </div>
+
+  <footer id="statusbar">
+    <span id="statusLeft">Ready</span>
+    <span id="statusRight"></span>
+  </footer>
+
+  <script src="dictionary.js"></script>
+  <script src="renderer/utils.js"></script>
+  <script src="renderer/treeView.js"></script>
+  <script src="renderer/fileList.js"></script>
+  <script src="renderer/excelViewer.js"></script>
+  <script src="renderer/app.js"></script>
+</body>
+</html>
